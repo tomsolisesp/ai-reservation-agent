@@ -10,6 +10,9 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         user, _ = get_user_model().objects.get_or_create(username="demo", defaults={"email": "demo@reservas.local"})
+        if Reservation.objects.filter(user=user).exists():
+            self.stdout.write("La agenda demo ya existe; no se reemplazan datos existentes.")
+            return
         ReservationEvent.objects.filter(reservation__user=user).delete()
         Reservation.objects.filter(user=user).delete()
 

@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: bookingreserva
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --no-input
+    startCommand: python manage.py migrate && python manage.py seed_demo && gunicorn config.wsgi:application
+    healthCheckPath: /
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bookingreserva-db
+          property: connectionString
+      - key: DJANGO_ALLOWED_HOSTS
+        value: bookingreserva.onrender.com
+
+databases:
+  - name: bookingreserva-db
+    plan: free
