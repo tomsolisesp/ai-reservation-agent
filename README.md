@@ -13,6 +13,17 @@ python3 manage.py runserver
 
 Abre `http://127.0.0.1:8000/`. El usuario de demostración es `demo`; el panel administrativo queda en `/admin/`.
 
+## Despliegue público en Render
+
+El archivo `render.yaml` configura automáticamente un servicio Django con Python 3.13, Gunicorn y PostgreSQL. Para publicarlo:
+
+1. Entra a [Render Blueprints](https://dashboard.render.com/blueprints/new) e inicia sesión con GitHub.
+2. Selecciona `tomsolisesp/BookingReservas`.
+3. Confirma el Blueprint `bookingreserva` y pulsa `Apply`.
+4. Espera el build; Render mostrará una URL como `https://bookingreserva.onrender.com`.
+
+El servicio ejecuta migraciones, carga la agenda demo solo si la base está vacía y arranca Django con Gunicorn. GitHub Pages sigue disponible como demo estática en `https://tomsolisesp.github.io/BookingReservas/`; Render es la versión real que guarda reservas.
+
 ## Qué resuelve esta versión
 
 - `Resource`, `Availability`, `Reservation` y `ReservationEvent` como entidades principales.
