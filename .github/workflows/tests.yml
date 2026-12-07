@@ -23,3 +23,4 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python manage.py test
       - run: docker build -t portfolio-test .
+      - run: docker run --rm portfolio-test sh -c "python manage.py migrate --noinput && python manage.py check"
