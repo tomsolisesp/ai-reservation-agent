@@ -73,6 +73,18 @@ def propose(user, message):
     if not isinstance(data, dict) or set(data) - set(PROPERTIES):
         raise ValueError("Invalid tool arguments")
     action = data.get("action")
+    required = {
+        "availability": ("mechanic", "starts_at", "ends_at"),
+        "create": ("mechanic", "starts_at", "ends_at", "activity"),
+        "cancel": ("reservation_id",),
+    }.get(action, ())
+    missing = [field for field in required if data.get(field) in (None, "")]
+    if missing:
+        return {
+            "status": "clarification",
+            "missing_fields": missing,
+            "message": "Please send the complete request including: " + ", ".join(missing) + ". Include timezone offsets with start and end times. No reservation has changed.",
+        }
     if action in {"availability", "create"}:
         if not isinstance(data.get("mechanic"), str) or not data["mechanic"].strip():
             raise ValueError("Mechanic is required")

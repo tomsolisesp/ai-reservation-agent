@@ -81,6 +81,25 @@ class BookingTests(TestCase):
         with self.assertRaises(ValidationError):
             services.times("2020-01-01T10:00:00", "2020-01-01T11:00:00")
 
+    def test_missing_fields_ask_for_clarification(self):
+        response = {"choices": [{"message": {"tool_calls": [{"function": {
+            "name": "reservation_request", "arguments": json.dumps({"action": "create", "activity": "Service"})
+        }}]}}]}
+        with patch("reservas.agent.urlopen") as mock:
+            mock.return_value.__enter__.return_value.read.return_value = json.dumps(response).encode()
+            result = agent.propose(self.user, "Book a service")
+        self.assertEqual(result["status"], "clarification")
+        self.assertEqual(set(result["missing_fields"]), {"mechanic", "starts_at", "ends_at"})
+        self.assertNotIn("confirmation_token", result)
+        self.assertEqual(Reservation.objects.count(), 0)
+
+    def test_nonstaff_login_and_health(self):
+        self.assertFalse(self.user.is_staff)
+        self.assertEqual(self.client.get("/health/").status_code, 200)
+        response = self.client.post("/accounts/login/", {"username": "alice", "password": "test-only"})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.client.get("/assistant/").status_code, 200)
+
     def test_llm_only_proposes(self):
         response = {
             "choices": [
