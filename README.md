@@ -1,5 +1,7 @@
 # Reservation assistant
 
+[![Tests](https://github.com/tomsolisesp/ai-reservation-agent/actions/workflows/tests.yml/badge.svg?branch=codex%2Fportfolio-improvements-2026-12-07)](https://github.com/tomsolisesp/ai-reservation-agent/actions/workflows/tests.yml)
+
 A Django reservation manager with a conversational tool-calling assistant. The assistant checks availability and proposes a creation or cancellation. A signed, user-bound confirmation valid for five minutes is required before the assistant changes a reservation.
 
 ## Run locally
