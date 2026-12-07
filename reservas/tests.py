@@ -112,7 +112,7 @@ class BookingTests(TestCase):
 class ConcurrencyTests(TransactionTestCase):
     def test_competing_writes(self):
         from concurrent.futures import ThreadPoolExecutor
-        from django.db import close_old_connections
+        from django.db import close_old_connections, connections
 
         user = get_user_model().objects.create_user("concurrent")
         start = timezone.now() + timedelta(days=10)
@@ -131,7 +131,7 @@ class ConcurrencyTests(TransactionTestCase):
             except ValidationError:
                 return False
             finally:
-                close_old_connections()
+                connections.close_all()
 
         with ThreadPoolExecutor(max_workers=2) as pool:
             results = list(pool.map(reserve, ["first", "second"]))
