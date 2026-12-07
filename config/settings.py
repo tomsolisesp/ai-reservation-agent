@@ -44,7 +44,7 @@ TEMPLATES = [{
 }]
 WSGI_APPLICATION = "config.wsgi.application"
 
-DATABASES = {"default": dj_database_url.config(default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=600, ssl_require=bool(os.getenv("DATABASE_URL")))}
+DATABASES = {"default": dj_database_url.config(default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=600, ssl_require=os.getenv("DATABASE_SSL_REQUIRE", "0") == "1")}
 
 AUTH_PASSWORD_VALIDATORS = []
 LANGUAGE_CODE = "es-cl"
@@ -70,3 +70,10 @@ CACHES = {
         "TIMEOUT": 30,
     }
 }
+
+if os.getenv('RENDER_EXTERNAL_HOSTNAME') and SECRET_KEY == 'dev-only-change-me':
+    raise RuntimeError('Set DJANGO_SECRET_KEY before public deployment')
+DATA_UPLOAD_MAX_MEMORY_SIZE = 32 * 1024
+if os.getenv('RENDER_EXTERNAL_HOSTNAME'):
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
